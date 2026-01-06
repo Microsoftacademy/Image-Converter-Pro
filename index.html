@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Image Converter & Compressor</title>
+    <style>
+        /* CSS Variables & Reset */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-sec: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main Container */
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        header span {
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #e0e7ff;
+            padding: 4px 10px;
+            border-radius: 50px;
+            margin-left: 10px;
+        }
+
+        /* Layout Grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        /* Left Side: Controls */
+        .controls-section {
+            padding: 30px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Upload Area */
+        .upload-box {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .upload-box:hover, .upload-box.drag-over {
+            border-color: var(--primary);
+            background: #fdfdff;
+        }
+
+        .upload-box input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .icon-upload {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-top: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-sec);
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+            background: #fff;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Right Side: Preview */
+        .preview-section {
+            padding: 30px;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        .preview-card {
+            background: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            max-width: 100%;
+            max-height: 350px;
+            overflow: hidden;
+            display: none; /* Hidden initially */
+        }
+
+        .preview-card img {
+            max-width: 100%;
+            max-height: 330px;
+            border-radius: 8px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .placeholder-text {
+            color: var(--text-sec);
+            text-align: center;
+        }
+
+        /* Buttons */
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            display: none; /* Hidden until converted */
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            .controls-section {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+        }
+        
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Image Converter <span>Pro</span></h1>
+        <p style="color:var(--text-sec); margin-top:5px;">Convert & Compress with AI Logic</p>
+    </header>
+
+    <div class="grid-layout">
+        <!-- Controls Side -->
+        <div class="controls-section">
+            
+            <!-- Upload -->
+            <div class="upload-box" id="dropZone">
+                <input type="file" id="fileInput" accept="image/*">
+                <div class="icon-upload">📁</div>
+                <h3>Click or Drag Image Here</h3>
+                <p style="font-size:0.8rem; color:var(--text-sec);">Supports JPG, PNG, WEBP, BMP, AVIF</p>
+            </div>
+
+            <!-- Settings -->
+            <div class="form-group">
+                <label>Convert To (Format)</label>
+                <select id="formatSelect">
+                    <option value="image/jpeg">JPG (Standard Image)</option>
+                    <option value="image/png">PNG (Transparent)</option>
+                    <option value="image/webp" selected>WEBP (Optimized)</option>
+                    <option value="image/avif">AVIF (Ultra Modern)</option>
+                    <option value="image/bmp">BMP (Bitmap)</option>
+                </select>
+            </div>
+
+            <!-- Manual Compression Input -->
+            <div class="form-group">
+                <label>Max File Size (KB) <small style="font-weight:400; color:#9ca3af;">(Optional)</small></label>
+                <input type="number" id="targetSize" placeholder="e.g. 50, 100, 200 (Leave empty for Best Quality)">
+            </div>
+
+            <!-- Buttons -->
+            <div class="actions">
+                <button class="btn btn-primary" id="convertBtn">
+                    <div class="loader" id="btnLoader"></div>
+                    <span id="btnText">Convert & Compress (Enter)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Side -->
+        <div class="preview-section">
+            <div class="placeholder-text" id="placeholder">
+                <p>Preview will appear here</p>
+            </div>
+            
+            <div class="preview-card" id="previewContainer">
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+
+            <div class="actions" style="width: 100%;">
+                <button class="btn btn-success" id="downloadBtn">
+                    Download Image ⬇
+                </button>
+            </div>
+            <p id="fileSizeInfo" style="margin-top:15px; font-size:0.85rem; color:var(--text-sec);"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements Selection
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const previewImg = document.getElementById('previewImg');
+    const previewContainer = document.getElementById('previewContainer');
+    const placeholder = document.getElementById('placeholder');
+    const convertBtn = document.getElementById('convertBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const formatSelect = document.getElementById('formatSelect');
+    const targetSizeInput = document.getElementById('targetSize');
+    const fileSizeInfo = document.getElementById('fileSizeInfo');
+    const btnLoader = document.getElementById('btnLoader');
+    const btnText = document.getElementById('btnText');
+
+    let originalImage = null;
+    let convertedDataUrl = null;
+
+    // 1. Drag & Drop Visuals
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            handleFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    // 2. File Selection
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handleFile(e.target.files[0]);
+        }
+    });
+
+    // Handle File Loading
+    function handleFile(file) {
+        if (!file.type.startsWith('image/')) {
+            alert('Please upload a valid image file!');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            originalImage = new Image();
+            originalImage.src = e.target.result;
+            originalImage.onload = () => {
+                // Show original preview immediately
+                previewImg.src = originalImage.src;
+                previewContainer.style.display = 'block';
+                placeholder.style.display = 'none';
+                downloadBtn.style.display = 'none'; // Hide download until converted
+                fileSizeInfo.innerText = `Original Size: ${(file.size / 1024).toFixed(2)} KB`;
+                targetSizeInput.value = ""; // Reset compression input
+            };
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Helper to calculate Base64 Size in KB
+    function getKB(base64String) {
+        let padding = (base64String.match(/=/g) || []).length;
+        let length = base64String.length;
+        return (length * 3 / 4 - padding) / 1024;
+    }
+
+    // 3. Conversion & Compression Logic (The Core)
+    function processImage() {
+        if (!originalImage) {
+            alert('Please select an image first!');
+            return;
+        }
+
+        // UI Loading State
+        btnLoader.style.display = 'block';
+        btnText.innerText = 'Processing...';
+        convertBtn.disabled = true;
+
+        setTimeout(() => { 
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = originalImage.width;
+            let height = originalImage.height;
+            canvas.width = width;
+            canvas.height = height;
+
+            // Fill white background for JPG (removes transparency black bg issue)
+            if (formatSelect.value === 'image/jpeg') {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Draw Image
+            ctx.drawImage(originalImage, 0, 0, width, height);
+
+            const format = formatSelect.value;
+            const targetKB = parseFloat(targetSizeInput.value);
+            
+            // Logic:
+            // 1. If No Target KB -> Convert at Max Quality (1.0)
+            // 2. If Target KB -> Loop to reduce Quality, then Resolution
+
+            let quality = 1.0;
+            convertedDataUrl = canvas.toDataURL(format, quality);
+            let currentSize = getKB(convertedDataUrl);
+
+            // COMPRESSION LOOP (Only runs if targetKB is set)
+            if (targetKB && targetKB > 0) {
+                // Step A: Reduce Quality (For JPG/WEBP/AVIF)
+                // PNG/BMP don't support quality param, so loop skips this naturally or does nothing
+                while (currentSize > targetKB && quality > 0.1) {
+                    quality -= 0.1;
+                    convertedDataUrl = canvas.toDataURL(format, quality);
+                    currentSize = getKB(convertedDataUrl);
+                }
+
+                // Step B: Reduce Resolution (Resize) if Quality isn't enough OR format is PNG/BMP
+                let scale = 0.9;
+                while (currentSize > targetKB && scale > 0.1) {
+                    // Resize canvas
+                    canvas.width = width * scale;
+                    canvas.height = height * scale;
+                    
+                    // Redraw
+                    if (format === 'image/jpeg') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                    ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                    
+                    // Re-export
+                    convertedDataUrl = canvas.toDataURL(format, quality); // Keep last lowest quality
+                    currentSize = getKB(convertedDataUrl);
+                    
+                    scale -= 0.1; // Reduce size by 10% each step
+                }
+            }
+
+            // Update Preview
+            previewImg.src = convertedDataUrl;
+            
+            // Show Size
+            fileSizeInfo.innerText += ` | Converted: ${currentSize.toFixed(2)} KB`;
+
+            // Show Download Button
+            downloadBtn.style.display = 'flex';
+            
+            // Reset Button
+            btnLoader.style.display = 'none';
+            btnText.innerText = 'Convert & Compress (Enter)';
+            convertBtn.disabled = false;
+        }, 100);
+    }
+
+    // 4. Download Logic
+    downloadBtn.addEventListener('click', () => {
+        if (!convertedDataUrl) return;
+        
+        const link = document.createElement('a');
+        link.href = convertedDataUrl;
+        
+        // Generate extension
+        let ext = formatSelect.value.split('/')[1];
+        if(ext === 'jpeg') ext = 'jpg';
+        
+        link.download = `converted_${Date.now()}.${ext}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+
+    // 5. Global Enter Key Listener
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            processImage();
+        }
+    });
+
+    convertBtn.addEventListener('click', processImage);
+
+</script>
+
+</body>
+</html>
